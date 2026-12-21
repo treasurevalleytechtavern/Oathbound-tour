@@ -76,13 +76,7 @@ async function startShows() {
 
 async function loadShows() {
   try {
-    const response = await fetch(`${rootPath}/data/shows.json`, { cache: "no-store" });
-
-    if (!response.ok) {
-      throw new Error(`Could not load show data: ${response.status}`);
-    }
-
-    const shows = await response.json();
+    const shows = await window.loadOathboundShows(rootPath);
     const filteredShows = filterShows(shows, pageMode);
     currentShows = filteredShows;
     renderShows(filteredShows);

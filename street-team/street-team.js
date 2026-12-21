@@ -190,7 +190,7 @@ nearestShowButton?.addEventListener("click", findNearestStreetTeamShow);
 
 async function loadStreetTeamPage() {
   const [showsResult, downloadsResult, streetAssetsResult, captionsResult] = await Promise.allSettled([
-    fetchJson(`${siteRoot}/data/shows.json`),
+    window.loadOathboundShows(siteRoot),
     fetchJson(`${siteRoot}/street-team/street-team-downloads.json`),
     fetchJson(`${siteRoot}/data/street-team-assets.json`),
     fetchJson(`${siteRoot}/data/captions.json`),
