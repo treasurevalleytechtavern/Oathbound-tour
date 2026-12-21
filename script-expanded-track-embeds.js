@@ -427,7 +427,7 @@ function renderShows(shows) {
 
 function appendShowCards(container, shows, createCard) {
   const fragment = document.createDocumentFragment();
-  const canShowSpotify = document.body.dataset.widget !== "compact";
+  const canShowSpotify = pageMode !== "past" && document.body.dataset.widget !== "compact";
   let previousMusicKey = "";
   let musicId = "";
 
@@ -814,6 +814,7 @@ function renderLineup(container, artists, sharedMusicId) {
 
   const canShowSpotify = !sharedMusicId && document.body.dataset.widget !== "compact";
   const hasSpotify = canShowSpotify && artists.some((artist) => artist.spotifyTrackUrl || artist.spotifyArtistUrl);
+  const linksOnly = pageMode === "past";
 
   const label = document.createElement("strong");
   label.textContent = "Lineup:";
@@ -821,7 +822,7 @@ function renderLineup(container, artists, sharedMusicId) {
 
   const list = document.createElement("span");
   list.className = hasSpotify
-    ? "show-lineup-list show-lineup-list--spotify"
+    ? `show-lineup-list show-lineup-list--${linksOnly ? "links" : "spotify"}`
     : "show-lineup-list";
 
   artists.forEach((artist, artistIndex) => {
@@ -839,27 +840,30 @@ function renderLineup(container, artists, sharedMusicId) {
     name.className = "show-lineup-name";
     name.textContent = artist.name;
 
-    if (canShowSpotify && artist.spotifyArtistUrl) {
+    const spotifyUrl = linksOnly ? artist.spotifyTrackUrl || artist.spotifyArtistUrl : artist.spotifyArtistUrl;
+    if (canShowSpotify && spotifyUrl) {
       const heading = document.createElement("span");
       heading.className = "show-lineup-artist-heading";
 
       const profileLink = document.createElement("a");
       profileLink.className = "show-lineup-spotify-link";
-      profileLink.href = artist.spotifyArtistUrl;
+      profileLink.href = spotifyUrl;
       profileLink.target = "_blank";
       profileLink.rel = "noopener noreferrer";
       const musicNote = document.createElement("span");
       musicNote.textContent = "♪";
       musicNote.setAttribute("aria-hidden", "true");
-      profileLink.append(musicNote, " Spotify Artist");
-      profileLink.setAttribute("aria-label", `Spotify Artist page for ${artist.name} (opens in a new tab)`);
+      profileLink.append(musicNote, linksOnly ? " Listen on Spotify" : " Spotify Artist");
+      profileLink.setAttribute("aria-label", linksOnly
+        ? `Listen to ${artist.name} on Spotify (opens in a new tab)`
+        : `Spotify Artist page for ${artist.name} (opens in a new tab)`);
       heading.append(name, profileLink);
       item.appendChild(heading);
     } else {
       item.appendChild(name);
     }
 
-    if (canShowSpotify && artist.spotifyTrackUrl) {
+    if (!linksOnly && canShowSpotify && artist.spotifyTrackUrl) {
       item.appendChild(createSpotifyTrackPlayer(artist, artist.spotifyTrackUrl));
     }
 
@@ -1314,14 +1318,19 @@ function getArtistSpotifyTrackUrl(artist = {}) {
 
 function getArtistSpotifyProfileUrl(artist) {
   const band = artist.band || artist;
-  return [
+  const urls = [
     band.spotifyArtistUrl,
     band.spotify,
     band.links?.spotifyArtistUrl,
     band.links?.spotify,
     band.socials?.spotifyArtistUrl,
     band.socials?.spotify,
-  ].find((url) => /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?artist\/[a-z0-9]+(?:[/?#].*)?$/i.test(url)) || "";
+  ];
+  if (pageMode === "past") {
+    const link = urls.find(url => /^https?:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(?:artist|album|track)\/[a-z0-9]+(?:[/?#].*)?$/i.test(url));
+    return link ? link.replace(/^http:/i, "https:") : "";
+  }
+  return urls.find((url) => /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?artist\/[a-z0-9]+(?:[/?#].*)?$/i.test(url)) || "";
 }
 
 function createSpotifyTrackEmbedUrl(trackUrl = "") {
