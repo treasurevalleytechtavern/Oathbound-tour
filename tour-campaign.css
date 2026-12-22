@@ -1,0 +1,42 @@
+/* Only a public, in-window campaign activates these rules. */
+html[data-tour-theme] .campaign-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -3;
+  pointer-events: none;
+  object-fit: cover;
+  opacity: .85;
+}
+html[data-tour-theme] .background-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--tour-glow) 30%, transparent), transparent 65%);
+}
+html[data-tour-theme] .brand--tour-logo img {
+  max-height: 128px;
+  object-fit: contain;
+  object-position: left center;
+}
+html[data-tour-theme] .button--primary {
+  background: var(--campaign-button);
+  border-color: var(--campaign-button);
+  color: var(--campaign-ink);
+}
+html[data-tour-theme] .button--primary:is(:hover, :focus-visible) {
+  box-shadow: 0 0 28px var(--tour-glow);
+  filter: brightness(1.1);
+}
+html[data-tour-theme] #page-title,
+html[data-tour-theme] #shows-heading { overflow-wrap: anywhere; }
+html[data-tour-theme="neon"] #page-title {
+  font-family: monospace;
+  text-shadow: 2px 2px var(--tour-glow), 0 0 22px var(--tour-glow);
+}
+html[data-tour-theme="nocturne"] #page-title {
+  font-family: Georgia, serif;
+  letter-spacing: .035em;
+}
+html[data-tour-theme="ember"] #page-title { font-style: italic; }

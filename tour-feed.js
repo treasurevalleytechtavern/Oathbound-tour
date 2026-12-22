@@ -54,6 +54,18 @@
     };
   }
 
+  window.loadOathboundCampaign = async () => {
+    const url = new URL("oathbound_campaign_v1", endpoint);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    try {
+      const response = await fetch(url, { headers: { apikey }, signal: controller.signal, cache: "no-store" });
+      return response.ok ? await response.json() : null;
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+
   async function read(url, headers = {}) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6000);

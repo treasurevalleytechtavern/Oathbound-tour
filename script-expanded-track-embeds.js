@@ -62,8 +62,7 @@ findNearestButton?.addEventListener("click", findNearestShow);
 
 startShows();
 
-async function startShows() {
-  await (window.oathboundTourCampaignReady || Promise.resolve());
+function startShows() {
   isMyspaceTheme = document.documentElement.classList.contains("myspace-theme")
     && document.body.dataset.page === "upcoming";
 
