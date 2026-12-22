@@ -562,7 +562,7 @@ function createMyspaceShowCard(show, index, artists, sharedMusicId) {
   actions.className = "myspace-show-actions";
 
   if (show.ticketUrl) {
-    actions.appendChild(createButton(show.ticketUrl, show.ticketLabel || "Tickets", true, "ticket", show, index));
+    actions.appendChild(createTicketButton(show, index));
   }
 
   if (show.infoUrl) {
@@ -703,19 +703,25 @@ function createShowCard(show, index, artists, sharedMusicId) {
   appendDistanceBadge(card.querySelector(".show-location"), show);
 
   renderShowStatus(card, showDate, index);
-  renderShowFlags(card.querySelector(".show-flags"), show, index);
+  renderShowFlags(card.querySelector(".show-flags"), show);
   toggleElement(card.querySelector(".show-lineup"), Boolean(artists.length));
   toggleElement(card.querySelector(".show-notes"), Boolean(show.notes && show.notes.trim()));
 
-  renderPrimaryShowActions(card.querySelector(".show-primary-actions"), show, index);
-
+  const primary = card.querySelector(".show-primary-actions");
   const actions = card.querySelector(".show-actions");
-  if (actions) {
-    actions.remove();
-  }
+  if (primary) actions?.remove();
+  renderPrimaryShowActions(primary || actions, show, index);
 
   window.oathboundAnalytics?.decorateShowCard(card, show, index);
   return card;
+}
+
+function createTicketButton(show, index) {
+  const customLabel = show.ticketLabel?.trim();
+  const label = customLabel && !/^tickets?$/i.test(customLabel)
+    ? customLabel
+    : isFreeShow(show) ? "Get Tickets" : "Buy Tickets";
+  return createButton(show.ticketUrl, label, true, "ticket", show, index);
 }
 
 function renderPrimaryShowActions(container, show, index) {
@@ -730,12 +736,14 @@ function renderPrimaryShowActions(container, show, index) {
     return;
   }
 
+  if (show.ticketUrl) {
+    container.appendChild(createTicketButton(show, index));
+  }
   const directionsUrl = showDirections ? createDirectionsUrl(show) : "";
   if (directionsUrl) {
     container.appendChild(createButton(directionsUrl, "Directions", !show.ticketUrl, "directions", show, index));
-  } else {
-    container.remove();
   }
+  if (!container.childElementCount) container.remove();
 }
 
 function renderShowStatus(card, showDate, index) {
@@ -755,7 +763,7 @@ function renderShowStatus(card, showDate, index) {
   status.textContent = detail ? `Next Show • ${detail}` : "Next Show";
 }
 
-function renderShowFlags(container, show, index) {
+function renderShowFlags(container, show) {
   if (!container) return;
 
   for (const chip of getShowBadges(show)) {
@@ -763,12 +771,6 @@ function renderShowFlags(container, show, index) {
     badge.className = "status-chip" + (chip.kind ? " status-chip--" + chip.kind : "");
     badge.textContent = chip.label;
     container.appendChild(badge);
-  }
-
-  if (pageMode !== "past" && show.ticketUrl) {
-    const ticket = createButton(show.ticketUrl, show.ticketLabel || "Tickets", true, "ticket", show, index);
-    ticket.className = "status-chip status-chip--ticket";
-    container.appendChild(ticket);
   }
 
   if (!container.childElementCount) container.remove();
