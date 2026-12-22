@@ -12,9 +12,6 @@ const findNearestButton = document.querySelector("[data-find-nearest-show]");
 const tourFinderStatus = document.querySelector("[data-tour-finder-status]");
 const streetTeamSignupUrl = "https://oathboundband.com/street-team-signup";
 const streetTeamPageUrl = `${rootPath}/street-team/`;
-const buttonIcons = {
-  signUp: `${rootPath}/assets/icons/buttons/300x169/sign-up-button-prismatic-300x169.png`,
-};
 const showUrlParams = new URLSearchParams(window.location.search);
 const initialTargetSlug = normalizeSlug(showUrlParams.get("show") || showUrlParams.get("city") || showUrlParams.get("location") || "");
 const initialTargetVenueSlug = normalizeSlug(showUrlParams.get("venue") || showUrlParams.get("venueSlug") || showUrlParams.get("venueId") || "");
@@ -403,7 +400,7 @@ function renderShows(shows) {
 
   if (!displayedShows.length) {
     renderMessage("empty-state", copy[pageMode].emptyTitle, copy[pageMode].emptyText, pageMode === "upcoming"
-      ? { label: "Sign Up", url: streetTeamSignupUrl, imageUrl: buttonIcons.signUp }
+      ? { label: "Sign Up", url: streetTeamSignupUrl }
       : null);
     return;
   }
@@ -476,7 +473,6 @@ function renderUnavailableState() {
   renderMessage("error-state", "Show data unavailable", copy.upcoming.emptyText, {
     label: "Sign Up",
     url: streetTeamSignupUrl,
-    imageUrl: buttonIcons.signUp,
   });
 }
 
@@ -1033,7 +1029,7 @@ function renderMessage(className, title, text, action = null) {
     <div class="${className}">
       <h3>${title}</h3>
       <p>${text}</p>
-      ${action ? `<a class="prismatic-button prismatic-button--join empty-state__button" href="${action.url}" aria-label="${action.label}" target="_blank" rel="noopener noreferrer"><img src="${action.imageUrl}" alt="${action.label}"></a>` : ""}
+      ${action ? `<a class="button button--primary site-action empty-state__button" href="${action.url}" target="_blank" rel="noopener noreferrer">${action.label}</a>` : ""}
     </div>
   `;
 }

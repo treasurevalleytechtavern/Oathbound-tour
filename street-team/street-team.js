@@ -1,25 +1,18 @@
 const STREET_TEAM_SIGNUP_URL = "https://oathboundband.com/street-team-signup";
 const rootPath = document.body.dataset.root || "..";
 const siteRoot = getSiteRoot();
-const stateIconRoot = `${siteRoot}/assets/icons/states/Prismatic (300 x 300 px)`;
 const stateSelector = document.querySelector("#state-selector");
 const showsContainer = document.querySelector("#street-team-shows");
 const showCount = document.querySelector("#street-team-show-count");
 const nearestShowButton = document.querySelector("[data-street-team-nearest-show]");
 const nearestShowStatus = document.querySelector("[data-street-team-nearest-status]");
-const findAreaButton = document.querySelector(".prismatic-button--area");
+const findAreaButton = document.querySelector('[data-track="street-team-find-area"]');
 const findAreaSection = document.querySelector("#find-your-area");
 const streetTeamUrlParams = new URLSearchParams(window.location.search);
 let activeTargetShowSlug = slugify(streetTeamUrlParams.get("show") || streetTeamUrlParams.get("city") || streetTeamUrlParams.get("location") || "");
 let activeTargetMarketSlug = slugify(streetTeamUrlParams.get("market") || "");
 let activeTargetSource = activeTargetShowSlug || activeTargetMarketSlug ? "url" : "";
 let pendingTargetScroll = Boolean(activeTargetShowSlug || activeTargetMarketSlug);
-const BUTTON_ICONS = {
-  download: `${siteRoot}/assets/icons/buttons/300x169/download-button-prismatic-300x169.png`,
-  join: `${siteRoot}/assets/icons/buttons/300x169/sign-up-button-prismatic-300x169.png`,
-  nearest: `${siteRoot}/assets/icons/buttons/300x169/nearest-show-300x169.png`,
-  area: `${siteRoot}/assets/icons/buttons/300x169/pick-your-area-button-prismatic-300x169.png`,
-};
 const SHOW_COORDINATES_BY_SLUG = {
   albany: { latitude: 44.6365, longitude: -123.1059 },
   "citrus-heights": { latitude: 38.7071, longitude: -121.2811 },
@@ -665,10 +658,9 @@ function renderStateSelector(regions) {
     button.setAttribute("aria-pressed", region.slug === streetTeamState.selectedRegion ? "true" : "false");
     button.setAttribute("aria-label", `${region.label}, ${region.count} ${region.count === 1 ? "show" : "shows"}`);
     button.innerHTML = `
-      <img src="${getStateIconPath(region)}" alt="${escapeHtml(region.label)}" loading="eager">
+      <span>${escapeHtml(region.label)}</span>
       <small>${region.count} ${region.count === 1 ? "show" : "shows"}</small>
     `;
-    wireImageFallback(button.querySelector("img"));
     button.addEventListener("click", () => {
       clearActiveStreetTeamTarget();
       streetTeamState.selectedRegion = region.slug;
@@ -682,11 +674,6 @@ function renderStateSelector(regions) {
   stateSelector.appendChild(createUnlistedStateButton());
 }
 
-function getStateIconPath(region) {
-  const stateName = slugify(region.label || region.abbreviation || "");
-  return `${stateIconRoot}/${stateName}-prismatic-v2.png`;
-}
-
 function createUnlistedStateButton() {
   const link = document.createElement("a");
   link.className = "state-button state-button--link";
@@ -695,16 +682,7 @@ function createUnlistedStateButton() {
   link.dataset.state = "not-listed";
   link.setAttribute("aria-label", "My state is not listed");
 
-  const image = document.createElement("img");
-  image.src = `${stateIconRoot}/my-state-isnt-listed-prismatic-v2.png`;
-  image.alt = "My state is not listed";
-  image.loading = "eager";
-
-  const label = document.createElement("small");
-  label.textContent = "My state isn't listed";
-
-  link.append(image, label);
-  wireImageFallback(image);
+  link.textContent = "My state is not listed";
   return link;
 }
 
@@ -768,12 +746,12 @@ function createAreaCard(market, marketShows, isOpen) {
 
   const actionRow = document.createElement("div");
   actionRow.className = "area-actions";
-  actionRow.appendChild(createImageTrackedLink(STREET_TEAM_SIGNUP_URL, "Join Street Team", BUTTON_ICONS.join, {
+  actionRow.appendChild(createTrackedLink(STREET_TEAM_SIGNUP_URL, "Join Street Team", {
     track: "street-team-join",
     state: marketShows[0]?.regionSlug || "",
     market,
     trackDestination: "godaddy-form",
-  }, "prismatic-button prismatic-button--join"));
+  }, "button button--primary site-action"));
 
   panel.appendChild(actionRow);
 
@@ -1626,14 +1604,14 @@ function createDownloadCard(download, show = null, options = {}) {
   detail.className = "download-card__hint";
   detail.textContent = getDownloadHint(download, show, options);
 
-  const link = createImageTrackedLink(download.url, "Download", BUTTON_ICONS.download, {
+  const link = createTrackedLink(download.url, "Download", {
     track: "street-team-download",
     state: show?.regionSlug || "",
     city: show?.citySlug || "",
     showId: show?.id || "",
     downloadTitle: slugify(download.title || ""),
     downloadType: slugify(download.type || "download"),
-  }, "prismatic-button prismatic-button--download");
+  }, "button button--primary site-action");
   link.download = "";
 
   body.append(title, type, detail, link);
@@ -1683,35 +1661,6 @@ function createTrackedLink(url, label, data = {}, className = "button") {
   });
 
   return link;
-}
-
-function createImageTrackedLink(url, label, imageUrl, data = {}, className = "prismatic-button") {
-  const link = createTrackedLink(url, label, data, className);
-  link.setAttribute("aria-label", label);
-  link.innerHTML = `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(label)}" loading="lazy">`;
-  return link;
-}
-
-function wireImageFallback(image) {
-  if (!image) {
-    return;
-  }
-
-  image.addEventListener("error", () => {
-    const fallbackSrc = image.dataset.fallbackSrc;
-    const finalFallbackSrc = image.dataset.finalFallbackSrc;
-
-    if (fallbackSrc && image.src !== fallbackSrc) {
-      image.src = fallbackSrc;
-      image.dataset.fallbackSrc = "";
-      return;
-    }
-
-    if (finalFallbackSrc && image.src !== finalFallbackSrc) {
-      image.src = finalFallbackSrc;
-      image.dataset.finalFallbackSrc = "";
-    }
-  });
 }
 
 function getCityDownloads(show) {

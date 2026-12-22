@@ -7,7 +7,7 @@
     <meta name="description" content="Join the Oathbound Street Team, find upcoming shows by area, and download approved flyers and graphics.">
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="stylesheet" href="/styles.css?v=20260629-empty-state">
-    <link rel="stylesheet" href="../tour-campaign.css?v=20261221-1">
+    <link rel="stylesheet" href="../tour-campaign.css?v=20261221-buttons">
   </head>
   <body data-page="street-team" data-root="..">
     <video class="background-video street-team-background-video" autoplay muted loop playsinline preload="metadata" poster="/street-team/assets/oathbound-street-team.png" aria-hidden="true" tabindex="-1">
@@ -32,15 +32,9 @@
         <h1 id="page-title">Join the Oathbound Street Team</h1>
         <p id="page-copy">Hard shows do not happen in a vacuum. They happen because someone shared the flyer, tagged their friends, woke up the group chat, and told the people who would care where to be.</p>
         <div class="street-team-hero__actions">
-          <a class="prismatic-button prismatic-button--join" href="https://oathboundband.com/street-team-signup" target="_blank" rel="noopener noreferrer" data-track="street-team-join" data-track-destination="godaddy-form" aria-label="Sign Up">
-            <img src="/assets/icons/buttons/300x169/sign-up-button-prismatic-300x169.png" alt="Sign Up">
-          </a>
-          <button class="prismatic-button prismatic-button--nearest" type="button" data-street-team-nearest-show data-track="street-team-nearest-show" aria-label="Find nearest show">
-            <img src="/assets/icons/buttons/300x169/nearest-show-300x169.png" alt="Find nearest show">
-          </button>
-          <a class="prismatic-button prismatic-button--area" href="#find-your-area" data-track="street-team-find-area" aria-label="Pick your area">
-            <img src="/assets/icons/buttons/300x169/pick-your-area-button-prismatic-300x169.png" alt="Pick your area">
-          </a>
+          <a class="button button--primary site-action" href="https://oathboundband.com/street-team-signup" target="_blank" rel="noopener noreferrer" data-track="street-team-join" data-track-destination="godaddy-form">Sign Up</a>
+          <button class="button site-action" type="button" data-street-team-nearest-show data-track="street-team-nearest-show">Find nearest show</button>
+          <a class="button site-action" href="#find-your-area" data-track="street-team-find-area">Pick your area</a>
         </div>
         <p class="street-team-hero__status" data-street-team-nearest-status aria-live="polite"></p>
       </section>
@@ -114,9 +108,7 @@
         <p>Not seeing your state? You can still help.</p>
         <p>Join the street team and let us know where you are. We may not be playing your city yet, but every share, playlist add, follow, repost, and recommendation helps build the next run.</p>
         <p class="street-team-note">Heavy music spreads because people carry it.</p>
-        <a class="prismatic-button prismatic-button--join" href="https://oathboundband.com/street-team-signup" target="_blank" rel="noopener noreferrer" data-track="street-team-join" data-track-destination="godaddy-form" aria-label="Join the Street Team">
-          <img src="/assets/icons/buttons/300x169/sign-up-button-prismatic-300x169.png" alt="Join the Street Team">
-        </a>
+        <a class="button button--primary site-action" href="https://oathboundband.com/street-team-signup" target="_blank" rel="noopener noreferrer" data-track="street-team-join" data-track-destination="godaddy-form">Join the Street Team</a>
       </section>
 
       <section class="street-team-section street-team-copy-band" aria-labelledby="why-it-matters-title">
@@ -154,6 +146,6 @@
     <script src="../tour-campaign.js?v=20261221-1" defer></script>
     <script src="/analytics.js?v=20260602-street-team-ga4" defer></script>
     <script src="/site-ui.js?v=20260531-street-team" defer></script>
-    <script src="/street-team/street-team.js?v=20261221-badges" defer></script>
+    <script src="/street-team/street-team.js?v=20261221-buttons" defer></script>
   </body>
 </html>

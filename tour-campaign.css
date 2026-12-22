@@ -40,3 +40,31 @@ html[data-tour-theme="nocturne"] #page-title {
   letter-spacing: .035em;
 }
 html[data-tour-theme="ember"] #page-title { font-style: italic; }
+
+/* Shared text actions use the same primary and secondary colors as show cards. */
+.button.site-action {
+  min-height: 46px;
+  padding: 8px 20px;
+  font-family: inherit;
+  text-align: center;
+}
+.button.site-action[hidden] { display: none; }
+.empty-state__button.site-action { min-width: min(154px, 100%); }
+.state-selector .state-button {
+  min-height: 64px;
+  gap: 5px;
+  padding: 12px 10px;
+  color: var(--text);
+  background: rgba(255,255,255,.09);
+  border-color: var(--line-strong);
+  text-align: center;
+}
+.state-selector .state-button:is(:hover, [aria-pressed="true"]) {
+  background: var(--campaign-button, var(--tour-accent));
+  color: var(--campaign-ink, var(--tour-accent-text));
+}
+.state-selector .state-button small { color: inherit; font-weight: 500; }
+.state-selector .state-button[aria-pressed="true"]::after { display: none; }
+@media (max-width: 640px) {
+  .button.site-action { width: 100%; flex-basis: 100%; }
+}
