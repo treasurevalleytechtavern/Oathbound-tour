@@ -703,8 +703,7 @@ function createShowCard(show, index, artists, sharedMusicId) {
   appendDistanceBadge(card.querySelector(".show-location"), show);
 
   renderShowStatus(card, showDate, index);
-  renderShowFlags(card.querySelector(".show-flags"), show);
-  renderIconBadges(card.querySelector(".show-age"), show);
+  renderShowFlags(card.querySelector(".show-flags"), show, index);
   toggleElement(card.querySelector(".show-lineup"), Boolean(artists.length));
   toggleElement(card.querySelector(".show-notes"), Boolean(show.notes && show.notes.trim()));
 
@@ -731,20 +730,10 @@ function renderPrimaryShowActions(container, show, index) {
     return;
   }
 
-  let hasActions = false;
-
-  if (show.ticketUrl) {
-    container.appendChild(createButton(show.ticketUrl, show.ticketLabel || "Tickets", true, "ticket", show, index));
-    hasActions = true;
-  }
-
   const directionsUrl = showDirections ? createDirectionsUrl(show) : "";
   if (directionsUrl) {
-    container.appendChild(createButton(directionsUrl, "Directions", !hasActions, "directions", show, index));
-    hasActions = true;
-  }
-
-  if (!hasActions) {
+    container.appendChild(createButton(directionsUrl, "Directions", !show.ticketUrl, "directions", show, index));
+  } else {
     container.remove();
   }
 }
@@ -766,24 +755,23 @@ function renderShowStatus(card, showDate, index) {
   status.textContent = detail ? `Next Show • ${detail}` : "Next Show";
 }
 
-function renderShowFlags(container, show) {
-  if (!container) {
-    return;
-  }
+function renderShowFlags(container, show, index) {
+  if (!container) return;
 
-  const chips = getTicketStatusChips(show);
-
-  if (!chips.length) {
-    container.remove();
-    return;
-  }
-
-  chips.forEach((chip) => {
+  for (const chip of getShowBadges(show)) {
     const badge = document.createElement("span");
-    badge.className = chip.className;
+    badge.className = "status-chip" + (chip.kind ? " status-chip--" + chip.kind : "");
     badge.textContent = chip.label;
     container.appendChild(badge);
-  });
+  }
+
+  if (pageMode !== "past" && show.ticketUrl) {
+    const ticket = createButton(show.ticketUrl, show.ticketLabel || "Tickets", true, "ticket", show, index);
+    ticket.className = "status-chip status-chip--ticket";
+    container.appendChild(ticket);
+  }
+
+  if (!container.childElementCount) container.remove();
 }
 
 function createButton(url, label, isPrimary = false, actionType = "details", show = null, index = 0) {
@@ -938,46 +926,21 @@ function loadSpotifyTrackEmbed(frame) {
   frame.removeAttribute("data-src");
 }
 
-function renderIconBadges(container, show, extraClassName = "") {
-  if (!container) {
-    return;
-  }
-
-  const badges = getShowIconBadges(show);
-
-  if (!badges.length) {
-    container.remove();
-    return;
-  }
-
-  badges.forEach((badge) => {
-    if (badge.src) {
-      container.appendChild(createImageBadge(badge.src, badge.label, badge.className, extraClassName));
-      return;
-    }
-
-    const fallback = document.createElement("span");
-    fallback.className = [badge.className, extraClassName].filter(Boolean).join(" ");
-    fallback.textContent = badge.label;
-    container.appendChild(fallback);
-  });
-}
-
 function renderMyspaceBadges(container, show) {
   if (!container) {
     return;
   }
 
-  const badges = getShowTextBadges(show);
+  const badges = getShowBadges(show);
 
   if (!badges.length) {
     container.remove();
     return;
   }
 
-  badges.forEach((label) => {
+  badges.forEach(({ label, kind }) => {
     const badge = document.createElement("span");
-    badge.className = label === getDoorSalesOnlyLabel(show)
+    badge.className = kind === "door-sales"
       ? "myspace-age-badge myspace-age-badge--door-sales"
       : "myspace-age-badge";
     badge.textContent = label;
@@ -985,65 +948,17 @@ function renderMyspaceBadges(container, show) {
   });
 }
 
-function getShowTextBadges(show) {
+function getShowBadges(show) {
   const badges = [];
   const age = normalizeAgeRestriction(show.ageRestriction);
-
-  if (age) {
-    badges.push(age);
-  }
-
-  getShowStatusIconBadges(show).forEach((badge) => {
-    if (badge.label && !badges.includes(badge.label)) {
-      badges.push(badge.label);
-    }
-  });
-
-  getTicketStatusChips(show).forEach((chip) => {
-    if (chip.label && !badges.includes(chip.label)) {
-      badges.push(chip.label);
-    }
-  });
-
+  const status = normalizeBadgeText(show.status);
+  if (age) badges.push({ label: age });
+  if (status.includes("cancel")) badges.push({ label: "Cancelled", kind: "cancelled" });
+  if (/new[ -]date|resched/.test(status)) badges.push({ label: "New Date", kind: "new-date" });
+  if (/relocat|moved/.test(status)) badges.push({ label: "Relocated", kind: "relocated" });
+  if (isFreeShow(show)) badges.push({ label: "Free Show", kind: "free-show" });
+  if (isDoorSalesOnly(show)) badges.push({ label: getDoorSalesOnlyLabel(show), kind: "door-sales" });
   return badges;
-}
-
-function getShowIconBadges(show) {
-  const badges = [];
-  const age = normalizeAgeRestriction(show.ageRestriction);
-
-  if (age === "21+") {
-    badges.push({
-      src: "assets/icons/300x300/21-300x300.png",
-      label: "21+",
-      className: "age-image-badge",
-    });
-  } else if (age === "All Ages") {
-    badges.push({
-      src: "assets/icons/300x300/all-ages-300x300.png",
-      label: "All Ages",
-      className: "age-image-badge",
-    });
-  } else if (age) {
-    badges.push({
-      label: age,
-      className: "age-text-badge",
-    });
-  }
-
-  badges.push(...getShowStatusIconBadges(show));
-  return badges;
-}
-
-function getTicketStatusChips(show) {
-  if (!isDoorSalesOnly(show)) {
-    return [];
-  }
-
-  return [{
-    label: getDoorSalesOnlyLabel(show),
-    className: "status-chip status-chip--door-sales",
-  }];
 }
 
 function isDoorSalesOnly(show) {
@@ -1059,46 +974,8 @@ function getDoorSalesOnlyLabel(show) {
   return String(show.ticketDisplayLabel || "").trim() || "Door sales only";
 }
 
-function getShowStatusIconBadges(show) {
-  const status = normalizeBadgeText(show.status);
-  const badges = [];
-
-  if (status.includes("cancel")) {
-    badges.push({
-      src: "assets/icons/90x90/canceled-90x90.png",
-      label: "Cancelled",
-      className: "status-image-badge status-image-badge--cancelled",
-    });
-  }
-
-  if (status.includes("new date") || status.includes("new-date") || status.includes("resched")) {
-    badges.push({
-      src: "assets/icons/90x90/new-date-90x90.png",
-      label: "New Date",
-      className: "status-image-badge status-image-badge--new-date",
-    });
-  }
-
-  if (status.includes("relocat") || status.includes("moved")) {
-    badges.push({
-      src: "assets/icons/90x90/relocated-90x90.png",
-      label: "Relocated",
-      className: "status-image-badge status-image-badge--relocated",
-    });
-  }
-
-  if (isFreeShow(show)) {
-    badges.push({
-      src: "assets/icons/90x90/free-show-90x90.png",
-      label: "Free Show",
-      className: "status-image-badge status-image-badge--free-show",
-    });
-  }
-
-  return badges;
-}
-
 function isFreeShow(show) {
+  if (show.isFreeShow === true) return true;
   const text = normalizeBadgeText([
     show.status,
     show.ticketLabel,
@@ -1112,16 +989,6 @@ function isFreeShow(show) {
 
 function normalizeBadgeText(value = "") {
   return value.toString().trim().toLowerCase();
-}
-
-function createImageBadge(src, label, className = "age-image-badge", extraClassName = "") {
-  const image = document.createElement("img");
-  image.className = [className, extraClassName].filter(Boolean).join(" ");
-  image.src = `${rootPath}/${src}`;
-  image.alt = label;
-  image.title = label;
-  image.loading = "lazy";
-  return image;
 }
 
 function normalizeAgeRestriction(ageRestriction = "") {

@@ -19,7 +19,6 @@ const BUTTON_ICONS = {
   join: `${siteRoot}/assets/icons/buttons/300x169/sign-up-button-prismatic-300x169.png`,
   nearest: `${siteRoot}/assets/icons/buttons/300x169/nearest-show-300x169.png`,
   area: `${siteRoot}/assets/icons/buttons/300x169/pick-your-area-button-prismatic-300x169.png`,
-  tickets: `${siteRoot}/assets/icons/buttons/300x169/tickets-button-prismatic-300x169.png`,
 };
 const SHOW_COORDINATES_BY_SLUG = {
   albany: { latitude: 44.6365, longitude: -123.1059 },
@@ -917,8 +916,7 @@ function createShowResourceSection(show, downloads, socialAssets, flyerState = g
       track: show.ticketUrl ? "street-team-ticket" : "street-team-details",
       show,
       linkLabel: show.ticketUrl ? show.ticketLabel || "Tickets" : show.infoLabel || "Details",
-      buttonIcon: BUTTON_ICONS.tickets,
-      buttonClass: "prismatic-button prismatic-button--ticket",
+      buttonClass: "street-text-badge",
     }));
   }
 
@@ -939,23 +937,15 @@ function createSocialAssetItem(asset, show) {
   });
 }
 
-function createLinkedActionItem({ key, icon, label, text, href, track, show, destination = "", linkLabel = "Open link", buttonIcon = "", buttonClass = "prismatic-button" }) {
+function createLinkedActionItem({ key, icon, label, text, href, track, show, destination = "", linkLabel = "Open link", buttonClass = "street-card-link" }) {
   const item = createStreetActionItem({ key, icon, label, text });
-  const link = buttonIcon
-    ? createImageTrackedLink(href, linkLabel, buttonIcon, {
-      track,
-      state: show.regionSlug,
-      city: show.citySlug,
-      showId: show.id,
-      trackDestination: destination,
-    }, buttonClass)
-    : createTrackedLink(href, linkLabel, {
+  const link = createTrackedLink(href, linkLabel, {
     track,
     state: show.regionSlug,
     city: show.citySlug,
     showId: show.id,
     trackDestination: destination,
-  }, "street-card-link");
+  }, buttonClass);
   item.querySelector("div")?.appendChild(link);
   return item;
 }
@@ -1521,19 +1511,10 @@ function getShowBadges(show) {
   const badges = [];
 
   if (show.ageRestriction) {
-    const ageKey = show.ageRestriction.includes("21") ? "21" : "all-ages";
-    badges.push({
-      label: show.ageRestriction,
-      icon: `${siteRoot}/assets/icons/300x300/${ageKey}-300x300.png`,
-    });
+    badges.push({ label: show.ageRestriction });
   }
 
-  if (isFreeShow(show)) {
-    badges.push({
-      label: "Free show",
-      icon: `${siteRoot}/assets/icons/300x300/free-show-300x300.png`,
-    });
-  }
+  if (isFreeShow(show)) badges.push({ label: "Free show" });
 
   if (isDoorSalesOnly(show)) {
     badges.push({
@@ -1545,7 +1526,6 @@ function getShowBadges(show) {
   if (show.ticketUrl || show.infoUrl) {
     badges.push({
       label: show.ticketUrl ? show.ticketLabel || "Tickets" : show.infoLabel || "Details",
-      icon: BUTTON_ICONS.tickets,
       href: show.ticketUrl || show.infoUrl,
       track: show.ticketUrl ? "street-team-ticket" : "street-team-details",
     });
@@ -1555,21 +1535,12 @@ function getShowBadges(show) {
 }
 
 function renderShowBadge(badge, show) {
-  if (!badge.icon) {
-    return `<span class="${escapeHtml(badge.className || "street-text-badge")}" title="${escapeHtml(badge.label)}">${escapeHtml(badge.label)}</span>`;
-  }
-
-  const image = `<img src="${escapeHtml(badge.icon)}" alt="${escapeHtml(badge.label)}" loading="lazy">`;
-
+  const label = escapeHtml(badge.label);
   if (!badge.href) {
-    return `<span class="street-icon-badge" title="${escapeHtml(badge.label)}">${image}</span>`;
+    return `<span class="${escapeHtml(badge.className || "street-text-badge")}">${label}</span>`;
   }
 
-  return `
-    <a class="street-icon-badge street-icon-badge--link street-icon-badge--ticket" href="${escapeHtml(badge.href)}" title="${escapeHtml(badge.label)}" data-track="${escapeHtml(badge.track)}" data-state="${escapeHtml(show.regionSlug)}" data-city="${escapeHtml(show.citySlug)}" data-show-id="${escapeHtml(show.id)}" target="_blank" rel="noopener noreferrer">
-      ${image}
-    </a>
-  `;
+  return `<a class="street-text-badge" href="${escapeHtml(badge.href)}" data-track="${escapeHtml(badge.track)}" data-state="${escapeHtml(show.regionSlug)}" data-city="${escapeHtml(show.citySlug)}" data-show-id="${escapeHtml(show.id)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
 }
 
 function getShowResourceDownloads(show) {
@@ -1890,7 +1861,6 @@ function getStreetTeamTips(show) {
       key: "tickets",
       label: "Ticket link",
       text: "Drop the official link with your post so interested people can act right away.",
-      icon: `${siteRoot}/assets/icons/90x90/tickets-90x90.png`,
     });
   }
 
