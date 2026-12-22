@@ -68,3 +68,7 @@ html[data-tour-theme="ember"] #page-title { font-style: italic; }
 @media (max-width: 640px) {
   .button.site-action { width: 100%; flex-basis: 100%; }
 }
+
+@media (max-width: 440px) {
+  .site-nav { display: grid; grid-template-columns: repeat(2, 1fr); }
+}
